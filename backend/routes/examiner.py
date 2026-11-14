@@ -65,24 +65,20 @@ def examiner_dashboard():
 @examiner_bp.route("/examinations", methods=["GET"])
 @role_required("examiner")
 def get_assigned_examinations():
-    """Lists examinations assigned to the logged-in Examiner through slots."""
+    """Lists examinations available for slot creation."""
 
-    examiner_id = session["user_id"]
     connection = get_db_connection()
 
     try:
-        exams = connection.execute(
-            """
-            SELECT DISTINCT e.exam_id, e.exam_name, e.exam_type,
-                   e.duration, e.maximum_marks, e.status, c.course_name
+        exams = connection.execute("""
+            SELECT e.exam_id, e.exam_name, e.exam_type,
+                   e.duration, e.maximum_marks, e.status,
+                   c.course_name
             FROM examinations e
             JOIN courses c ON e.course_id = c.course_id
-            JOIN examination_slots s ON e.exam_id = s.exam_id
-            WHERE s.examiner_id = ?
+            WHERE e.status = 'Slot Creation'
             ORDER BY e.exam_id DESC
-            """,
-            (examiner_id,),
-        ).fetchall()
+            """).fetchall()
 
         return jsonify([dict(exam) for exam in exams]), 200
 
@@ -511,6 +507,76 @@ def get_my_evaluations():
         ).fetchall()
 
         return jsonify([dict(item) for item in evaluations]), 200
+
+    finally:
+        connection.close()
+
+
+@examiner_bp.route("/evaluations/pending", methods=["GET"])
+@role_required("examiner")
+def get_pending_evaluations():
+    """Lists booked students awaiting evaluation by the logged-in Examiner."""
+
+    examiner_id = session["user_id"]
+    connection = get_db_connection()
+
+    try:
+        bookings = connection.execute(
+            """
+            SELECT
+                b.booking_id,
+                b.status AS booking_status,
+                u.user_id AS student_id,
+                u.full_name AS student_name,
+                u.email AS student_email,
+                u.contact_number,
+                s.slot_id,
+                s.exam_date,
+                s.start_time,
+                s.end_time,
+                e.exam_id,
+                e.exam_name,
+                e.maximum_marks,
+                c.course_name
+            FROM bookings b
+            JOIN users u ON b.student_id = u.user_id
+            JOIN examination_slots s ON b.slot_id = s.slot_id
+            JOIN examinations e ON s.exam_id = e.exam_id
+            JOIN courses c ON e.course_id = c.course_id
+            WHERE s.examiner_id = ?
+              AND b.status = 'Booked'
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM evaluations ev
+                  WHERE ev.booking_id = b.booking_id
+                    AND ev.status = 'Submitted'
+              )
+            ORDER BY s.exam_date, s.start_time
+            """,
+            (examiner_id,),
+        ).fetchall()
+
+        results = []
+
+        for booking in bookings:
+            booking_data = dict(booking)
+
+            rubric = connection.execute(
+                """
+                SELECT rubric_id, criterion_name,
+                       description, maximum_marks, weightage
+                FROM examination_rubrics
+                WHERE exam_id = ?
+                ORDER BY rubric_id
+                """,
+                (booking_data["exam_id"],),
+            ).fetchall()
+
+            booking_data["rubric"] = [dict(item) for item in rubric]
+
+            results.append(booking_data)
+
+        return jsonify(results), 200
 
     finally:
         connection.close()

@@ -463,6 +463,7 @@ def update_examination_status(exam_id):
         )
 
         connection.commit()
+        delete_cached_data("all_examinations")
 
         return (
             jsonify({"message": "Examination status updated.", "status": new_status}),
@@ -494,6 +495,8 @@ def publish_results(exam_id):
         )
 
         connection.commit()
+        delete_cached_data("all_examinations")
+
 
         return jsonify({"message": "Examination results published."}), 200
 

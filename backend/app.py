@@ -7,11 +7,19 @@ from routes.auth import auth_bp
 from routes.admin import admin_bp
 from routes.examiner import examiner_bp
 from routes.student import student_bp
+from flask_cors import CORS
 
 def create_app():
     """Creates and configures the Flask application."""
 
     app = Flask(__name__)
+    CORS(
+        app,
+        resources={r"/api/*": {"origins": ["http://localhost:8080"]}},
+        supports_credentials=True,
+        allow_headers=["Content-Type"],
+        methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    )
     app.config.from_object(Config)
 
     app.register_blueprint(auth_bp)
