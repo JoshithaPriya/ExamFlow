@@ -1,0 +1,32 @@
+.dashboard-container {
+    min-height: 100vh;
+    padding: 24px;
+}
+
+.dashboard-card {
+    background: var(--surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+    padding: 24px;
+}
+
+.primary-button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--button-radius);
+    padding: 10px 22px;
+    transition: 0.2s ease;
+}
+
+.primary-button:hover {
+    background: #cf6120;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .dashboard-container {
+        padding: 14px;
+    }
+}

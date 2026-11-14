@@ -1,0 +1,28 @@
+:root {
+    /* Background colours */
+    --bg-peach: #fde3c8;
+    --bg-cream: #fff3e6;
+    --bg-light-peach: #fbd9b5;
+
+    /* Brand colours */
+    --primary: #e8742a;
+    --accent-yellow: #ffdd55;
+
+    /* Text colours */
+    --text-dark: #111827;
+    --text-muted: #9ca3af;
+
+    /* Status colours */
+    --success: #198754;
+    --warning: #e8742a;
+    --danger: #dc3545;
+
+    /* Surface colours */
+    --surface: #ffffff;
+    --border-color: #f0e5dc;
+
+    /* Design */
+    --card-radius: 20px;
+    --button-radius: 50px;
+    --card-shadow: 0 8px 30px rgba(80, 50, 30, 0.08);
+}
