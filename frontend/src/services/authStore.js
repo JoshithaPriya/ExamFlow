@@ -15,13 +15,13 @@ export const authStore = reactive({
   },
 
   async checkSession() {
-    if (this.checked && this.user) return this.user;
+    if (this.checked) return this.user;
 
     this.loading = true;
 
     try {
       const response = await getCurrentUser();
-      this.user = response.user;
+      this.user = response.user || null;
     } catch (error) {
       this.user = null;
     } finally {
@@ -30,6 +30,11 @@ export const authStore = reactive({
     }
 
     return this.user;
+  },
+
+  setUser(user) {
+    this.user = user;
+    this.checked = true;
   },
 
   async logout() {

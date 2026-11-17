@@ -1,3 +1,4 @@
+
 <template>
   <div class="dashboard-card">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
@@ -13,7 +14,6 @@
       </span>
     </div>
 
-    <!-- Search and Filter -->
     <div class="row g-3 mb-4">
       <div class="col-md-7">
         <div class="search-box">
@@ -28,20 +28,15 @@
       </div>
 
       <div class="col-md-5">
-        <select
-          v-model="selectedStatus"
-          class="form-select filter-select"
-        >
+        <select v-model="selectedStatus" class="form-select filter-select">
           <option value="all">All Bookings</option>
-          <option value="confirmed">Confirmed</option>
-          <option value="pending">Pending</option>
+          <option value="booked">Booked</option>
           <option value="cancelled">Cancelled</option>
           <option value="completed">Completed</option>
         </select>
       </div>
     </div>
 
-    <!-- Booking Table -->
     <div class="table-responsive">
       <table class="table align-middle booking-table">
         <thead>
@@ -56,14 +51,9 @@
         </thead>
 
         <tbody>
-          <tr
-            v-for="booking in filteredBookings"
-            :key="booking.id"
-          >
+          <tr v-for="booking in filteredBookings" :key="booking.id">
             <td>
-              <div class="fw-semibold">
-                {{ booking.examinationName }}
-              </div>
+              <div class="fw-semibold">{{ booking.examinationName }}</div>
               <div class="text-muted small">
                 {{ booking.courseName || 'Course details unavailable' }}
               </div>
@@ -73,9 +63,7 @@
 
             <td>
               {{ booking.startTime || '—' }}
-              <span v-if="booking.endTime">
-                – {{ booking.endTime }}
-              </span>
+              <span v-if="booking.endTime"> – {{ booking.endTime }}</span>
             </td>
 
             <td>{{ booking.examinerName || '—' }}</td>
@@ -101,17 +89,7 @@
                 </button>
 
                 <button
-                  v-if="canManage(booking)"
-                  type="button"
-                  class="action-button edit-button"
-                  title="Reschedule booking"
-                  @click="$emit('reschedule', booking)"
-                >
-                  <i class="bi bi-calendar2-week"></i>
-                </button>
-
-                <button
-                  v-if="canManage(booking)"
+                  v-if="canCancel(booking)"
                   type="button"
                   class="action-button delete-button"
                   title="Cancel booking"
@@ -126,11 +104,7 @@
       </table>
     </div>
 
-    <!-- Empty State -->
-    <div
-      v-if="filteredBookings.length === 0"
-      class="empty-state"
-    >
+    <div v-if="filteredBookings.length === 0" class="empty-state">
       <i class="bi bi-calendar-x"></i>
 
       <h6 class="fw-semibold mt-3">
@@ -159,7 +133,7 @@ export default {
     }
   },
 
-  emits: ['view', 'reschedule', 'cancel'],
+  emits: ['view', 'cancel'],
 
   data() {
     return {
@@ -173,17 +147,13 @@ export default {
       const query = this.searchQuery.trim().toLowerCase()
 
       return this.bookings.filter(booking => {
-        const examinationName =
-          (booking.examinationName || '').toLowerCase()
-
-        const matchesSearch = examinationName.includes(query)
-
+        const name = (booking.examinationName || '').toLowerCase()
         const status = (booking.status || '').toLowerCase()
-        const matchesStatus =
-          this.selectedStatus === 'all' ||
-          status === this.selectedStatus
 
-        return matchesSearch && matchesStatus
+        return (
+          name.includes(query) &&
+          (this.selectedStatus === 'all' || status === this.selectedStatus)
+        )
       })
     }
   },
@@ -194,9 +164,7 @@ export default {
 
       const parsedDate = new Date(date)
 
-      if (Number.isNaN(parsedDate.getTime())) {
-        return date
-      }
+      if (Number.isNaN(parsedDate.getTime())) return date
 
       return parsedDate.toLocaleDateString('en-IN', {
         day: '2-digit',
@@ -214,22 +182,17 @@ export default {
     },
 
     getStatusClass(status) {
-      const normalizedStatus = (status || '').toLowerCase()
-
       const classes = {
-        confirmed: 'status-confirmed',
-        pending: 'status-pending',
+        booked: 'status-confirmed',
         cancelled: 'status-cancelled',
         completed: 'status-completed'
       }
 
-      return classes[normalizedStatus] || 'status-unknown'
+      return classes[(status || '').toLowerCase()] || 'status-unknown'
     },
 
-    canManage(booking) {
-      const status = (booking.status || '').toLowerCase()
-
-      return ['confirmed', 'pending'].includes(status)
+    canCancel(booking) {
+      return (booking.status || '').toLowerCase() === 'booked'
     }
   }
 }

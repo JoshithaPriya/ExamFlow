@@ -1,4 +1,3 @@
-
 <template>
   <DashboardLayout
     role="student"
@@ -6,10 +5,29 @@
     description="Your examination activities at a glance."
   >
     <div class="student-dashboard">
-      <!-- Welcome Banner -->
       <StudentWelcome />
 
-      <!-- Dashboard Statistics -->
+      <!-- Examination History Export -->
+      <div class="d-flex justify-content-end mb-3">
+        <button
+          type="button"
+          class="btn btn-warning"
+          :disabled="isExporting"
+          @click="handleExportHistory"
+        >
+          <i class="bi bi-download me-2"></i>
+          {{ isExporting ? 'Generating CSV...' : 'Export Examination History' }}
+        </button>
+      </div>
+
+      <div v-if="exportMessage" class="alert alert-info">
+        {{ exportMessage }}
+      </div>
+
+      <div v-if="exportError" class="alert alert-danger">
+        {{ exportError }}
+      </div>
+
       <StudentStats
         :upcoming-examinations="dashboardStats.upcomingExaminations"
         :active-bookings="dashboardStats.activeBookings"
@@ -17,7 +35,6 @@
         :published-results="dashboardStats.publishedResults"
       />
 
-      <!-- Dashboard Content -->
       <div class="dashboard-content">
         <div class="content-main">
           <UpcomingExaminations
@@ -43,6 +60,12 @@ import StudentStats from '@/components/student/dashboard/StudentStats.vue'
 import UpcomingExaminations from '@/components/student/dashboard/UpcomingExaminations.vue'
 import RecentBookings from '@/components/student/dashboard/RecentBookings.vue'
 
+import {
+  getStudentDashboard,
+  getStudentBookings,
+  exportStudentHistory
+} from '@/services/studentService'
+
 export default {
   name: 'StudentDashboardView',
 
@@ -64,7 +87,94 @@ export default {
       },
 
       upcomingExaminations: [],
-      recentBookings: []
+      recentBookings: [],
+
+      isExporting: false,
+      exportMessage: '',
+      exportError: ''
+    }
+  },
+
+  async mounted() {
+    await this.loadDashboard()
+  },
+
+  methods: {
+    async loadDashboard() {
+      try {
+        const [dashboardResponse, bookingsResponse] =
+          await Promise.all([
+            getStudentDashboard(),
+            getStudentBookings()
+          ])
+
+        const dashboard = dashboardResponse
+        const bookings = Array.isArray(bookingsResponse)
+          ? bookingsResponse
+          : []
+
+        const activeBookings = bookings.filter(
+          booking => booking.status === 'Booked'
+        )
+
+        this.dashboardStats = {
+          upcomingExaminations:
+            Number(dashboard.upcoming_examinations) || 0,
+
+          activeBookings: activeBookings.length,
+
+          completedExaminations:
+            Number(dashboard.completed_examinations) || 0,
+
+          publishedResults:
+            Number(dashboard.published_results) || 0
+        }
+
+        this.upcomingExaminations = activeBookings
+          .map(booking => ({
+            id: booking.booking_id,
+            name: booking.exam_name,
+            courseName: booking.course_name,
+            examDate: booking.exam_date,
+            duration: null,
+            status: 'Upcoming'
+          }))
+          .sort((a, b) =>
+            new Date(a.examDate) - new Date(b.examDate)
+          )
+
+        this.recentBookings = bookings.map(booking => ({
+          id: booking.booking_id,
+          examinationName: booking.exam_name,
+          courseName: booking.course_name,
+          date: booking.exam_date,
+          startTime: booking.start_time,
+          status: booking.status
+        }))
+
+      } catch (error) {
+        console.error('Failed to load student dashboard:', error)
+      }
+    },
+
+    async handleExportHistory() {
+      this.isExporting = true
+      this.exportMessage = ''
+      this.exportError = ''
+
+      try {
+        const response = await exportStudentHistory()
+
+        this.exportMessage =
+          `${response.message} Task ID: ${response.task_id}. ` +
+          'Your CSV will be sent to your registered email address after processing.'
+
+      } catch (error) {
+        this.exportError =
+          error.message || 'Unable to request examination history export.'
+      } finally {
+        this.isExporting = false
+      }
     }
   }
 }

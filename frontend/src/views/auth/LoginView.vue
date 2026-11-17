@@ -46,6 +46,7 @@ import AuthLayout from '@/components/auth/AuthLayout.vue'
 import AuthFormField from '@/components/auth/AuthFormField.vue'
 import PasswordField from '@/components/auth/PasswordField.vue'
 import { loginUser } from '@/services/authService'
+import { authStore } from '@/services/authStore'
 
 export default {
   name: 'LoginView',
@@ -81,6 +82,7 @@ export default {
           this.email.trim(),
           this.password
         )
+        authStore.setUser(response.user)
 
         const role = response.user.role
 

@@ -1,13 +1,22 @@
+
 <template>
   <div class="history-details">
     <div class="d-flex justify-content-between align-items-center mb-4">
       <h5 class="fw-bold mb-0">Examination Details</h5>
-      <button class="close-button" @click="$emit('close')">
+
+      <button
+        type="button"
+        class="close-button"
+        @click="$emit('close')"
+      >
         <i class="bi bi-x-lg"></i>
       </button>
     </div>
 
-    <h6 class="fw-semibold">{{ examination.examinationName || '—' }}</h6>
+    <h6 class="fw-semibold">
+      {{ examination.examinationName || '—' }}
+    </h6>
+
     <p class="text-muted small">
       {{ examination.courseName || 'Course details unavailable' }}
     </p>
@@ -46,10 +55,24 @@
         <span>Examiner</span>
         <strong>{{ examination.examinerName || '—' }}</strong>
       </div>
+
+      <div>
+        <span>Evaluation Date</span>
+        <strong>{{ formatDate(examination.evaluationDate) }}</strong>
+      </div>
+    </div>
+
+    <div v-if="examination.remarks" class="mt-4">
+      <span class="text-muted small">Examiner Remarks</span>
+      <p class="mt-2 mb-0">{{ examination.remarks }}</p>
     </div>
 
     <div class="text-end mt-4">
-      <button class="close-action" @click="$emit('close')">
+      <button
+        type="button"
+        class="close-action"
+        @click="$emit('close')"
+      >
         Close
       </button>
     </div>

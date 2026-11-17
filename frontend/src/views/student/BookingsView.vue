@@ -1,50 +1,69 @@
 
+
 <template>
   <DashboardLayout role="student" title="My Bookings">
     <BookingManagementTable
       :bookings="bookings"
       @view="viewBooking"
-      @reschedule="openReschedule"
       @cancel="openCancel"
     />
 
     <!-- Booking Details -->
-    <div v-if="selectedBooking && modal === 'details'" class="modal-backdrop-custom">
+    <div
+      v-if="selectedBooking && modal === 'details'"
+      class="modal-backdrop-custom"
+    >
       <div class="booking-modal">
-        <BookingDetails :booking="selectedBooking" @close="closeModal" />
-      </div>
-    </div>
-
-    <!-- Reschedule Booking -->
-    <div v-if="selectedBooking && modal === 'reschedule'" class="modal-backdrop-custom">
-      <div class="booking-modal">
-        <RescheduleBooking
+        <BookingDetails
           :booking="selectedBooking"
-          :slots="slots"
-          @reschedule="handleReschedule"
-          @cancel="closeModal"
+          @close="closeModal"
         />
       </div>
     </div>
 
     <!-- Cancel Booking -->
-    <div v-if="selectedBooking && modal === 'cancel'" class="modal-backdrop-custom">
+    <div
+      v-if="selectedBooking && modal === 'cancel'"
+      class="modal-backdrop-custom"
+    >
       <div class="booking-modal cancel-modal">
         <h5 class="fw-bold">Cancel Booking?</h5>
+
         <p class="text-muted">
-          Are you sure you want to cancel this examination booking?
+          Are you sure you want to cancel your booking for
+          <strong>{{ selectedBooking.examinationName }}</strong>?
         </p>
 
         <div class="d-flex justify-content-end gap-2">
-          <button class="btn btn-light" @click="closeModal">Keep Booking</button>
-          <button class="btn btn-danger" @click="handleCancellation">
-            Confirm Cancellation
+          <button
+            class="btn btn-light"
+            :disabled="cancelling"
+            @click="closeModal"
+          >
+            Keep Booking
+          </button>
+
+          <button
+            class="btn btn-danger"
+            :disabled="cancelling"
+            @click="handleCancellation"
+          >
+            {{ cancelling ? 'Cancelling...' : 'Confirm Cancellation' }}
           </button>
         </div>
       </div>
     </div>
 
-    <p v-if="notice" class="alert alert-info mt-3">{{ notice }}</p>
+    <p
+      v-if="notice"
+      :class="[
+        'alert',
+        noticeType === 'success' ? 'alert-success' : 'alert-danger',
+        'mt-3'
+      ]"
+    >
+      {{ notice }}
+    </p>
   </DashboardLayout>
 </template>
 
@@ -52,7 +71,11 @@
 import DashboardLayout from '@/components/layout/DashboardLayout.vue'
 import BookingManagementTable from '@/components/student/bookings/BookingManagementTable.vue'
 import BookingDetails from '@/components/student/bookings/BookingDetails.vue'
-import RescheduleBooking from '@/components/student/bookings/RescheduleBooking.vue'
+
+import {
+  getStudentBookings,
+  cancelBooking
+} from '@/services/studentService'
 
 export default {
   name: 'StudentBookingsView',
@@ -60,53 +83,101 @@ export default {
   components: {
     DashboardLayout,
     BookingManagementTable,
-    BookingDetails,
-    RescheduleBooking
+    BookingDetails
   },
 
   data() {
     return {
       bookings: [],
-      slots: [],
       selectedBooking: null,
       modal: null,
-      notice: ''
+      notice: '',
+      noticeType: 'success',
+      cancelling: false
     }
   },
 
+  async mounted() {
+    await this.loadBookings()
+  },
+
   methods: {
+    async loadBookings() {
+      try {
+        const response = await getStudentBookings()
+
+        const records = Array.isArray(response) ? response : []
+
+        this.bookings = records.map(booking => ({
+          ...booking,
+
+          id: booking.booking_id,
+          examinationName: booking.exam_name,
+          courseName: booking.course_name,
+          date: booking.exam_date,
+          createdAt: booking.booking_date,
+          startTime: booking.start_time,
+          endTime: booking.end_time,
+          examinerName: booking.examiner_name,
+
+          slotId: booking.slot_id,
+          examinationId: booking.exam_id
+        }))
+      } catch (error) {
+        console.error('Failed to load bookings:', error)
+
+        this.notice = error.message || 'Unable to load your bookings.'
+        this.noticeType = 'error'
+      }
+    },
+
     viewBooking(booking) {
       this.selectedBooking = booking
       this.modal = 'details'
-    },
-
-    openReschedule(booking) {
-      this.selectedBooking = booking
-      this.modal = 'reschedule'
+      this.notice = ''
     },
 
     openCancel(booking) {
       this.selectedBooking = booking
       this.modal = 'cancel'
+      this.notice = ''
     },
 
     closeModal() {
+      if (this.cancelling) return
+
       this.modal = null
       this.selectedBooking = null
     },
 
-    handleReschedule() {
-      this.closeModal()
-      this.notice = 'Rescheduling will be available after backend integration.'
-    },
+    async handleCancellation() {
+      if (!this.selectedBooking || this.cancelling) return
 
-    handleCancellation() {
-      this.closeModal()
-      this.notice = 'Cancellation will be available after backend integration.'
+      this.cancelling = true
+
+      try {
+        await cancelBooking(this.selectedBooking.id)
+
+        this.modal = null
+        this.selectedBooking = null
+
+        this.notice = 'Your examination booking has been cancelled successfully.'
+        this.noticeType = 'success'
+
+        await this.loadBookings()
+      } catch (error) {
+        console.error('Booking cancellation failed:', error)
+
+        this.notice = error.message || 'Unable to cancel your booking.'
+        this.noticeType = 'error'
+      } finally {
+        this.cancelling = false
+      }
     }
   }
 }
 </script>
+
 
 <style scoped>
 .modal-backdrop-custom {

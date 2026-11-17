@@ -20,7 +20,7 @@
       <h5>{{ examination.name || 'Untitled Examination' }}</h5>
 
       <p class="exam-description">
-        {{ examination.description || 'No examination description available.' }}
+        {{ examination.examType || 'Examination' }}
       </p>
     </div>
 
@@ -57,8 +57,8 @@
       <router-link
         v-if="canBook"
         :to="{
-         path: '/student/book-slot',
-        query: {examinationId: examination.exam_id || examination.id}
+          path: '/student/book-slot',
+          query: { examinationId: examination.exam_id }
         }"
         class="book-button"
       >
@@ -109,26 +109,20 @@ export default {
     },
 
     canBook() {
-      const status = (this.examination.status || 'upcoming').toLowerCase()
-
-      return (
-        status === 'upcoming' &&
-        this.examination.bookingOpen !== false &&
-        (this.examination.exam_id || this.examination.id) != null
-        
+      return Boolean(
+        this.examination.exam_id &&
+        this.examination.bookingOpen
       )
     }
   },
 
   methods: {
     formatDate(date) {
-      if (!date) return '—'
+      if (!date) return 'Not specified'
 
       const parsedDate = new Date(`${date}T00:00:00`)
 
-      if (Number.isNaN(parsedDate.getTime())) {
-        return date
-      }
+      if (Number.isNaN(parsedDate.getTime())) return date
 
       return parsedDate.toLocaleDateString('en-IN', {
         day: '2-digit',
@@ -139,6 +133,7 @@ export default {
   }
 }
 </script>
+
 
 <style scoped>
 .examination-card {

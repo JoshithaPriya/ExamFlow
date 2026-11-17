@@ -3,7 +3,9 @@
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
       <div>
         <h5 class="fw-bold mb-1">My Results</h5>
-        <p class="text-muted small mb-0">View your published examination results.</p>
+        <p class="text-muted small mb-0">
+          View your published examination results.
+        </p>
       </div>
 
       <input
@@ -20,7 +22,7 @@
             <th>Examination</th>
             <th>Course</th>
             <th>Date</th>
-            <th>Marks</th>
+            <th>Marks Obtained</th>
             <th>Result</th>
             <th>Action</th>
           </tr>
@@ -31,16 +33,13 @@
             <td class="fw-semibold">{{ result.examinationName }}</td>
             <td>{{ result.courseName || '—' }}</td>
             <td>{{ formatDate(result.date) }}</td>
-            <td>{{ result.marks ?? '—' }} / {{ result.totalMarks ?? '—' }}</td>
+            <td>{{ result.marks ?? '—' }}</td>
             <td>
-              <span class="result-badge">
-                {{ result.published ? 'Published' : 'Not Published' }}
-              </span>
+              <span class="result-badge">Published</span>
             </td>
             <td>
               <button
                 class="view-button"
-                :disabled="!result.published"
                 @click="$emit('view', result)"
               >
                 View
@@ -75,7 +74,9 @@ export default {
   emits: ['view'],
 
   data() {
-    return { search: '' }
+    return {
+      search: ''
+    }
   },
 
   computed: {
@@ -102,6 +103,7 @@ export default {
   }
 }
 </script>
+
 
 <style scoped>
 .dashboard-card {

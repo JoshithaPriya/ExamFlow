@@ -6,6 +6,9 @@ from werkzeug.security import generate_password_hash
 from database.connection import get_db_connection
 from cache.redis_client import get_cached_data, set_cached_data, delete_cached_data
 
+from datetime import date
+from tasks.reminder_tasks import send_daily_reminders
+from tasks.report_tasks import generate_monthly_report
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/api/admin")
 
@@ -781,3 +784,45 @@ def reassign_examiner(booking_id):
 
     finally:
         connection.close()
+
+
+@admin_bp.route("/reminders/send-now", methods=["POST"])
+@admin_required
+def trigger_daily_reminders():
+    """Queues examination reminder emails for a selected date."""
+
+    data = request.get_json(silent=True) or {}
+    exam_date = data.get("exam_date")
+
+    if not exam_date:
+        return jsonify({"message": "Examination date is required."}), 400
+
+    try:
+        date.fromisoformat(exam_date)
+    except ValueError:
+        return jsonify({"message": "Invalid examination date."}), 400
+
+    task = send_daily_reminders.delay(exam_date)
+
+    return (
+        jsonify(
+            {"message": "Examination reminders have been queued.", "task_id": task.id}
+        ),
+        202,
+    )
+
+
+@admin_bp.route("/reports/monthly/send-now", methods=["POST"])
+@admin_required
+def trigger_monthly_report():
+    task = generate_monthly_report.delay()
+
+    return (
+        jsonify(
+            {
+                "message": "Monthly examination report has been queued.",
+                "task_id": task.id,
+            }
+        ),
+        202,
+    )

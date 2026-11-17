@@ -47,9 +47,9 @@
               {{ formatDate(exam.examDate) }}
             </span>
 
-            <span>
+            <span v-if="exam.duration">
               <i class="bi bi-clock me-1"></i>
-              {{ exam.duration || '—' }} min
+              {{ exam.duration }} min
             </span>
           </div>
         </div>
@@ -114,9 +114,7 @@ export default {
     filteredExaminations() {
       const query = this.searchQuery.trim().toLowerCase()
 
-      if (!query) {
-        return this.examinations
-      }
+      if (!query) return this.examinations
 
       return this.examinations.filter(exam => {
         const name = (exam.name || '').toLowerCase()
@@ -133,9 +131,7 @@ export default {
 
       const parsedDate = new Date(`${date}T00:00:00`)
 
-      if (Number.isNaN(parsedDate.getTime())) {
-        return date
-      }
+      if (Number.isNaN(parsedDate.getTime())) return date
 
       return parsedDate.toLocaleDateString('en-IN', {
         day: '2-digit',

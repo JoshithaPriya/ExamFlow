@@ -2,17 +2,23 @@
   <div class="result-details">
     <div class="d-flex justify-content-between align-items-center mb-4">
       <h5 class="fw-bold mb-0">Result Details</h5>
+
       <button class="close-button" @click="$emit('close')">
         <i class="bi bi-x-lg"></i>
       </button>
     </div>
 
-    <h6 class="fw-semibold">{{ result.examinationName || '—' }}</h6>
-    <p class="text-muted small">{{ result.courseName || '—' }}</p>
+    <h6 class="fw-semibold">
+      {{ result.examinationName || '—' }}
+    </h6>
+
+    <p class="text-muted small">
+      {{ result.courseName || '—' }}
+    </p>
 
     <div class="marks-card">
       <span>Marks Obtained</span>
-      <h2>{{ result.marks ?? '—' }} / {{ result.totalMarks ?? '—' }}</h2>
+      <h2>{{ result.marks ?? '—' }}</h2>
     </div>
 
     <div class="details-grid">
@@ -28,22 +34,26 @@
 
       <div>
         <span>Evaluation Status</span>
-        <strong>{{ result.status || 'Published' }}</strong>
+        <strong>Published</strong>
       </div>
 
       <div>
-        <span>Published Date</span>
-        <strong>{{ formatDate(result.publishedAt) }}</strong>
+        <span>Evaluation Date</span>
+        <strong>{{ formatDate(result.evaluationDate) }}</strong>
       </div>
     </div>
 
     <div v-if="result.feedback" class="feedback">
       <h6 class="fw-semibold">Examiner Feedback</h6>
-      <p class="text-muted small mb-0">{{ result.feedback }}</p>
+      <p class="text-muted small mb-0">
+        {{ result.feedback }}
+      </p>
     </div>
 
     <div class="text-end mt-4">
-      <button class="close-action" @click="$emit('close')">Close</button>
+      <button class="close-action" @click="$emit('close')">
+        Close
+      </button>
     </div>
   </div>
 </template>

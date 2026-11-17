@@ -1,3 +1,4 @@
+
 <template>
   <DashboardLayout
     role="student"
@@ -30,10 +31,10 @@
 
           <option
             v-for="examination in examinations"
-            :key="examination.id"
-            :value="String(examination.id)"
+            :key="examination.exam_id"
+            :value="String(examination.exam_id)"
           >
-            {{ examination.name }}
+            {{ examination.exam_name }}
           </option>
         </select>
 
@@ -54,15 +55,15 @@
           <div>
             <span class="text-muted small">Selected examination</span>
             <h5 class="fw-bold mt-1 mb-1">
-              {{ selectedExamination.name }}
+              {{ selectedExamination.exam_name }}
             </h5>
             <p class="text-muted mb-0">
-              {{ selectedExamination.courseName || 'Course details unavailable' }}
+              {{ selectedExamination.course_name || 'Course details unavailable' }}
             </p>
           </div>
 
           <span class="badge rounded-pill text-bg-warning">
-            {{ filteredSlots.length }} available slot(s)
+            {{ availableSlots.length }} available slot(s)
           </span>
         </div>
       </section>
@@ -70,8 +71,8 @@
       <!-- Available Slots -->
       <section v-if="selectedExamination">
         <AvailableSlots
-          :slots="filteredSlots"
-          :selected-slot-id="selectedSlot ? selectedSlot.id : null"
+          :slots="slots"
+          :selected-slot-id="selectedSlot ? selectedSlot.slot_id : null"
           @select="selectSlot"
         />
       </section>
@@ -90,7 +91,7 @@
       <!-- Booking Notice -->
       <div
         v-if="notice"
-        class="alert alert-info mt-4"
+        :class="['alert', noticeType === 'success' ? 'alert-success' : 'alert-info', 'mt-4']"
         role="alert"
       >
         {{ notice }}
@@ -120,6 +121,12 @@ import DashboardLayout from '@/components/layout/DashboardLayout.vue'
 import AvailableSlots from '@/components/student/bookings/AvailableSlots.vue'
 import BookingConfirmation from '@/components/student/bookings/BookingConfirmation.vue'
 
+import {
+  getAvailableExaminations,
+  getAvailableSlots,
+  bookSlot
+} from '@/services/studentService'
+
 export default {
   name: 'StudentBookingsView',
 
@@ -133,10 +140,13 @@ export default {
     return {
       examinations: [],
       slots: [],
+
       selectedExaminationId: '',
       selectedSlot: null,
+
       showConfirmation: false,
-      notice: ''
+      notice: '',
+      noticeType: 'info'
     }
   },
 
@@ -144,38 +154,81 @@ export default {
     selectedExamination() {
       return this.examinations.find(
         examination =>
-          String(examination.id) === String(this.selectedExaminationId)
+          String(examination.exam_id) === String(this.selectedExaminationId)
       ) || null
     },
 
-    filteredSlots() {
-      if (!this.selectedExaminationId) {
-        return []
-      }
-
+    availableSlots() {
       return this.slots.filter(
-        slot =>
-          String(slot.examinationId) ===
-          String(this.selectedExaminationId)
+        slot => Number(slot.available_seats) > 0
       )
     }
   },
 
-  created() {
+  async mounted() {
+    await this.loadExaminations()
+
     const examinationId = this.$route.query.examinationId
 
-    if (examinationId) {
+    if (
+      examinationId &&
+      this.examinations.some(
+        exam => String(exam.exam_id) === String(examinationId)
+      )
+    ) {
       this.selectedExaminationId = String(examinationId)
+      await this.loadSlots()
     }
   },
 
   methods: {
-    handleExaminationChange() {
+    async loadExaminations() {
+      try {
+        const response = await getAvailableExaminations()
+
+        this.examinations = Array.isArray(response) ? response : []
+      } catch (error) {
+        console.error('Failed to load examinations:', error)
+        this.notice = error.message || 'Unable to load examinations.'
+        this.noticeType = 'info'
+      }
+    },
+
+    async loadSlots() {
+      if (!this.selectedExaminationId) {
+        this.slots = []
+        return
+      }
+
+      try {
+        const response = await getAvailableSlots(
+          this.selectedExaminationId
+        )
+
+        this.slots = Array.isArray(response) ? response : []
+      } catch (error) {
+        console.error('Failed to load available slots:', error)
+        this.slots = []
+        this.notice = error.message || 'Unable to load available slots.'
+        this.noticeType = 'info'
+      }
+    },
+
+    async handleExaminationChange() {
       this.selectedSlot = null
+      this.showConfirmation = false
       this.notice = ''
+
+      await this.loadSlots()
     },
 
     selectSlot(slot) {
+      if (Number(slot.available_seats) <= 0) {
+        this.notice = 'This slot is no longer available.'
+        this.noticeType = 'info'
+        return
+      }
+
       this.selectedSlot = slot
       this.notice = ''
       this.showConfirmation = true
@@ -185,10 +238,28 @@ export default {
       this.showConfirmation = false
     },
 
-    handleBookingConfirmation() {
-      this.showConfirmation = false
-      this.notice =
-        'Booking submission is not connected yet. It will be available after backend integration.'
+    async handleBookingConfirmation() {
+      if (!this.selectedSlot) return
+
+      try {
+        await bookSlot(this.selectedSlot.slot_id)
+
+        this.showConfirmation = false
+        this.selectedSlot = null
+
+        this.notice = 'Your examination slot has been booked successfully!'
+        this.noticeType = 'success'
+
+        await this.loadSlots()
+      } catch (error) {
+        console.error('Booking failed:', error)
+
+        this.showConfirmation = false
+        this.notice = error.message || 'Unable to complete your booking.'
+        this.noticeType = 'info'
+
+        await this.loadSlots()
+      }
     }
   }
 }

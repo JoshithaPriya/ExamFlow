@@ -1,4 +1,3 @@
-
 <template>
   <div class="booking-confirmation">
     <div class="confirmation-heading">
@@ -12,31 +11,28 @@
       </div>
     </div>
 
-    <div v-if="examination && slot" class="confirmation-content">
+    <div v-if="examination && selectedSlot" class="confirmation-content">
       <div class="exam-section">
         <span class="section-label">EXAMINATION DETAILS</span>
 
-        <h6>{{ examination.name || 'Examination' }}</h6>
+        <h6>{{ examination.exam_name || 'Examination' }}</h6>
 
         <div class="detail-row">
           <i class="bi bi-book"></i>
           <span>Course</span>
-          <strong>{{ examination.courseName || '—' }}</strong>
+          <strong>{{ examination.course_name || '—' }}</strong>
         </div>
 
         <div class="detail-row">
           <i class="bi bi-clock"></i>
           <span>Duration</span>
-          <strong>
-            {{ examination.duration || '—' }}
-            {{ examination.duration ? 'minutes' : '' }}
-          </strong>
+          <strong>{{ examination.duration || '—' }} minutes</strong>
         </div>
 
         <div class="detail-row">
           <i class="bi bi-award"></i>
           <span>Total Marks</span>
-          <strong>{{ examination.totalMarks ?? '—' }}</strong>
+          <strong>{{ examination.maximum_marks ?? '—' }}</strong>
         </div>
       </div>
 
@@ -46,21 +42,21 @@
         <div class="detail-row">
           <i class="bi bi-calendar3"></i>
           <span>Date</span>
-          <strong>{{ formatDate(slot.date) }}</strong>
+          <strong>{{ formatDate(selectedSlot.exam_date) }}</strong>
         </div>
 
         <div class="detail-row">
           <i class="bi bi-clock-history"></i>
           <span>Time</span>
           <strong>
-            {{ slot.startTime || '—' }} – {{ slot.endTime || '—' }}
+            {{ selectedSlot.start_time }} – {{ selectedSlot.end_time }}
           </strong>
         </div>
 
         <div class="detail-row">
           <i class="bi bi-person"></i>
           <span>Examiner</span>
-          <strong>{{ slot.examinerName || '—' }}</strong>
+          <strong>{{ selectedSlot.examiner_name || '—' }}</strong>
         </div>
 
         <div class="detail-row">
@@ -105,7 +101,6 @@
     </div>
   </div>
 </template>
-
 <script>
 export default {
   name: 'BookingConfirmation',
@@ -116,7 +111,7 @@ export default {
       default: null
     },
 
-    slot: {
+    selectedSlot: {
       type: Object,
       default: null
     }
@@ -126,12 +121,12 @@ export default {
 
   computed: {
     remainingSeats() {
-      if (!this.slot) return 0
+      if (!this.selectedSlot) return 0
 
-      const capacity = Number(this.slot.capacity) || 0
-      const bookedCount = Number(this.slot.bookedCount) || 0
-
-      return Math.max(0, capacity - bookedCount)
+      return Math.max(
+        0,
+        Number(this.selectedSlot.available_seats) || 0
+      )
     }
   },
 
@@ -141,9 +136,7 @@ export default {
 
       const parsedDate = new Date(`${date}T00:00:00`)
 
-      if (Number.isNaN(parsedDate.getTime())) {
-        return date
-      }
+      if (Number.isNaN(parsedDate.getTime())) return date
 
       return parsedDate.toLocaleDateString('en-IN', {
         weekday: 'long',
@@ -155,7 +148,6 @@ export default {
   }
 }
 </script>
-
 <style scoped>
 .booking-confirmation {
   background: #ffffff;

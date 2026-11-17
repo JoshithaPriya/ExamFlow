@@ -34,47 +34,108 @@ import { authStore } from "@/services/authStore";
 const routes = [
   { path: "/", redirect: "/login" },
 
+  // Authentication
   { path: "/login", component: LoginView },
   { path: "/register", component: RegisterView },
 
   // Admin
-  { path: "/admin/courses", component: CoursesView },
-  { path: "/admin/examinations", component: ExaminationsView },
-  { path: "/admin/examiners", component: ExaminersView },
-  { path: "/admin/rubrics", component: RubricsView },
-  { path: "/admin/bookings", component: AdminBookingsView },
-  { path: "/admin/results", component: AdminResultsView },
-
-  // Examiner
-  { path: "/examiner/examinations", component: ExaminerExaminationsView },
-  { path: "/examiner/slots", component: SlotsView },
-  { path: "/examiner/students", component: StudentsView },
-  { path: "/examiner/evaluations", component: EvaluationsView },
-
-  // Student
-  { path: "/student/examinations", component: StudentExaminationsView },
-  { path: "/student/book-slot", component: SlotBookingView },
-  { path: "/student/bookings", component: StudentBookingsView },
-  { path: "/student/history", component: HistoryView },
-  { path: "/student/results", component: StudentResultsView },
-
-  { path: "/:pathMatch(.*)*", redirect: "/login" },
-
   {
     path: "/admin/dashboard",
     component: AdminDashboardView,
     meta: { role: "admin" },
   },
   {
+    path: "/admin/courses",
+    component: CoursesView,
+    meta: { role: "admin" },
+  },
+  {
+    path: "/admin/examinations",
+    component: ExaminationsView,
+    meta: { role: "admin" },
+  },
+  {
+    path: "/admin/examiners",
+    component: ExaminersView,
+    meta: { role: "admin" },
+  },
+  {
+    path: "/admin/rubrics",
+    component: RubricsView,
+    meta: { role: "admin" },
+  },
+  {
+    path: "/admin/bookings",
+    component: AdminBookingsView,
+    meta: { role: "admin" },
+  },
+  {
+    path: "/admin/results",
+    component: AdminResultsView,
+    meta: { role: "admin" },
+  },
+
+  // Examiner
+  {
     path: "/examiner/dashboard",
     component: ExaminerDashboardView,
     meta: { role: "examiner" },
   },
   {
+    path: "/examiner/examinations",
+    component: ExaminerExaminationsView,
+    meta: { role: "examiner" },
+  },
+  {
+    path: "/examiner/slots",
+    component: SlotsView,
+    meta: { role: "examiner" },
+  },
+  {
+    path: "/examiner/students",
+    component: StudentsView,
+    meta: { role: "examiner" },
+  },
+  {
+    path: "/examiner/evaluations",
+    component: EvaluationsView,
+    meta: { role: "examiner" },
+  },
+
+  // Student
+  {
     path: "/student/dashboard",
     component: StudentDashboardView,
     meta: { role: "student" },
   },
+  {
+    path: "/student/examinations",
+    component: StudentExaminationsView,
+    meta: { role: "student" },
+  },
+  {
+    path: "/student/book-slot",
+    component: SlotBookingView,
+    meta: { role: "student" },
+  },
+  {
+    path: "/student/bookings",
+    component: StudentBookingsView,
+    meta: { role: "student" },
+  },
+  {
+    path: "/student/history",
+    component: HistoryView,
+    meta: { role: "student" },
+  },
+  {
+    path: "/student/results",
+    component: StudentResultsView,
+    meta: { role: "student" },
+  },
+
+  // Unknown routes
+  { path: "/:pathMatch(.*)*", redirect: "/login" },
 ];
 
 const router = createRouter({

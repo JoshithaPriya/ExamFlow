@@ -1,3 +1,4 @@
+
 <template>
   <div class="booking-details">
     <div class="details-header">
@@ -19,18 +20,13 @@
     </div>
 
     <div class="details-body">
-      <!-- Booking Status -->
       <div class="status-section">
         <span class="text-muted small">Booking Status</span>
-        <span
-          class="status-badge"
-          :class="getStatusClass(booking.status)"
-        >
+        <span class="status-badge" :class="getStatusClass(booking.status)">
           {{ formatStatus(booking.status) }}
         </span>
       </div>
 
-      <!-- Examination Information -->
       <div class="detail-section">
         <h6 class="detail-heading">
           <i class="bi bi-journal-text"></i>
@@ -47,22 +43,9 @@
             <span>Course</span>
             <strong>{{ booking.courseName || '—' }}</strong>
           </div>
-
-          <div class="detail-item">
-            <span>Duration</span>
-            <strong>
-              {{ booking.duration ? `${booking.duration} minutes` : '—' }}
-            </strong>
-          </div>
-
-          <div class="detail-item">
-            <span>Total Marks</span>
-            <strong>{{ booking.totalMarks ?? '—' }}</strong>
-          </div>
         </div>
       </div>
 
-      <!-- Schedule Information -->
       <div class="detail-section">
         <h6 class="detail-heading">
           <i class="bi bi-calendar-event"></i>
@@ -92,7 +75,6 @@
         </div>
       </div>
 
-      <!-- Booking Information -->
       <div class="detail-section">
         <h6 class="detail-heading">
           <i class="bi bi-ticket-perforated"></i>
@@ -103,11 +85,6 @@
           <div class="detail-item">
             <span>Booking ID</span>
             <strong>{{ booking.id ?? '—' }}</strong>
-          </div>
-
-          <div class="detail-item">
-            <span>Booking Date</span>
-            <strong>{{ formatDate(booking.createdAt) }}</strong>
           </div>
         </div>
       </div>
@@ -142,11 +119,9 @@ export default {
     formatDate(date) {
       if (!date) return '—'
 
-      const parsedDate = new Date(date)
+      const parsedDate = new Date(`${date}T00:00:00`)
 
-      if (Number.isNaN(parsedDate.getTime())) {
-        return date
-      }
+      if (Number.isNaN(parsedDate.getTime())) return date
 
       return parsedDate.toLocaleDateString('en-IN', {
         day: '2-digit',
@@ -165,8 +140,7 @@ export default {
 
     getStatusClass(status) {
       const classes = {
-        confirmed: 'status-confirmed',
-        pending: 'status-pending',
+        booked: 'status-confirmed',
         cancelled: 'status-cancelled',
         completed: 'status-completed'
       }
@@ -176,6 +150,7 @@ export default {
   }
 }
 </script>
+
 
 <style scoped>
 .booking-details {

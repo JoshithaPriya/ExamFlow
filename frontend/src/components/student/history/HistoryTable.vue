@@ -1,9 +1,12 @@
+
 <template>
   <div class="dashboard-card">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
       <div>
         <h5 class="fw-bold mb-1">Examination History</h5>
-        <p class="text-muted small mb-0">Your previously completed examinations.</p>
+        <p class="text-muted small mb-0">
+          Your previously completed examinations.
+        </p>
       </div>
 
       <input
@@ -32,13 +35,19 @@
             <td>{{ exam.courseName || '—' }}</td>
             <td>{{ formatDate(exam.date) }}</td>
             <td>{{ exam.marks ?? '—' }} / {{ exam.totalMarks ?? '—' }}</td>
+
             <td>
               <span class="status-badge" :class="statusClass(exam.status)">
                 {{ exam.status || 'Unknown' }}
               </span>
             </td>
+
             <td>
-              <button class="view-button" @click="$emit('view', exam)">
+              <button
+                type="button"
+                class="view-button"
+                @click="$emit('view', exam)"
+              >
                 View
               </button>
             </td>
@@ -71,7 +80,9 @@ export default {
   emits: ['view'],
 
   data() {
-    return { search: '' }
+    return {
+      search: ''
+    }
   },
 
   computed: {
@@ -89,7 +100,8 @@ export default {
     formatDate(date) {
       if (!date) return '—'
 
-      const value = new Date(date)
+      const value = new Date(`${date}T00:00:00`)
+
       return Number.isNaN(value.getTime())
         ? date
         : value.toLocaleDateString('en-IN')

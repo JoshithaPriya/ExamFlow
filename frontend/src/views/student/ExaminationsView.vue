@@ -30,7 +30,7 @@
       <div v-if="filteredExaminations.length" class="examination-grid">
         <ExaminationCard
           v-for="examination in filteredExaminations"
-          :key="examination.id"
+          :key="examination.exam_id"
           :examination="examination"
         />
       </div>
@@ -74,6 +74,7 @@
 import DashboardLayout from '@/components/layout/DashboardLayout.vue'
 import ExaminationFilters from '@/components/student/examinations/ExaminationFilters.vue'
 import ExaminationCard from '@/components/student/examinations/ExaminationCard.vue'
+import { getAvailableExaminations } from '@/services/studentService'
 
 export default {
   name: 'StudentExaminationsView',
@@ -88,7 +89,6 @@ export default {
     return {
       examinations: [],
       courses: [],
-
       searchQuery: '',
       selectedCourse: 'all',
       selectedStatus: 'all'
@@ -103,27 +103,23 @@ export default {
         const query = this.searchQuery.trim().toLowerCase()
 
         result = result.filter(examination => {
-          const name = (examination.name || '').toLowerCase()
-          const courseName = (examination.courseName || '').toLowerCase()
-          const description = (examination.description || '').toLowerCase()
-
           return (
-            name.includes(query) ||
-            courseName.includes(query) ||
-            description.includes(query)
+            examination.name.toLowerCase().includes(query) ||
+            examination.courseName.toLowerCase().includes(query) ||
+            examination.examType.toLowerCase().includes(query)
           )
         })
       }
 
       if (this.selectedCourse !== 'all') {
-        result = result.filter(examination =>
-          String(examination.courseId) === this.selectedCourse
+        result = result.filter(
+          examination => examination.courseId === this.selectedCourse
         )
       }
 
       if (this.selectedStatus !== 'all') {
-        result = result.filter(examination =>
-          (examination.status || '').toLowerCase() === this.selectedStatus
+        result = result.filter(
+          examination => examination.status === this.selectedStatus
         )
       }
 
@@ -139,7 +135,50 @@ export default {
     }
   },
 
+  async mounted() {
+    await this.loadExaminations()
+  },
+
   methods: {
+    async loadExaminations() {
+      try {
+        const response = await getAvailableExaminations()
+        const records = Array.isArray(response) ? response : []
+
+        this.examinations = records.map(exam => ({
+          ...exam,
+          id: exam.exam_id,
+          name: exam.exam_name,
+          courseId: exam.course_name,
+          courseName: exam.course_name,
+          examType: exam.exam_type,
+          duration: exam.duration,
+          totalMarks: exam.maximum_marks,
+          description: '',
+          examDate: null,
+          status: 'upcoming',
+          bookingOpen: true
+        }))
+
+        const uniqueCourses = [
+          ...new Set(
+            records
+              .map(exam => exam.course_name)
+              .filter(Boolean)
+          )
+        ]
+
+        this.courses = uniqueCourses.map(courseName => ({
+          id: courseName,
+          name: courseName
+        }))
+      } catch (error) {
+        console.error('Failed to load examinations:', error)
+        this.examinations = []
+        this.courses = []
+      }
+    },
+
     resetFilters() {
       this.searchQuery = ''
       this.selectedCourse = 'all'

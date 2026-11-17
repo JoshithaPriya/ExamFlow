@@ -16,7 +16,7 @@
       </router-link>
     </div>
 
-    <div v-if="bookings.length" class="booking-list">
+    <div v-if="recentBookings.length" class="booking-list">
       <div
         v-for="booking in recentBookings"
         :key="booking.id"
@@ -89,8 +89,8 @@ export default {
     recentBookings() {
       return [...this.bookings]
         .sort((first, second) => {
-          return new Date(second.createdAt || second.date || 0) -
-            new Date(first.createdAt || first.date || 0)
+          return new Date(second.date || 0) -
+            new Date(first.date || 0)
         })
         .slice(0, 5)
     }
@@ -102,9 +102,7 @@ export default {
 
       const parsedDate = new Date(`${date}T00:00:00`)
 
-      if (Number.isNaN(parsedDate.getTime())) {
-        return date
-      }
+      if (Number.isNaN(parsedDate.getTime())) return date
 
       return parsedDate.toLocaleDateString('en-IN', {
         day: '2-digit',
@@ -124,7 +122,10 @@ export default {
     statusClass(status) {
       const value = (status || '').toLowerCase()
 
-      if (value === 'confirmed') return 'status-confirmed'
+      if (value === 'booked' || value === 'confirmed') {
+        return 'status-confirmed'
+      }
+
       if (value === 'pending') return 'status-pending'
       if (value === 'cancelled') return 'status-cancelled'
       if (value === 'completed') return 'status-completed'

@@ -48,12 +48,12 @@
       @click.self="showConfirmation = false"
     >
       <div class="confirmation-modal">
-        <BookingConfirmation
-          :examination="selectedExamination"
-          :selected-slot="selectedSlot"
-          @confirm="confirmBooking"
-          @cancel="showConfirmation = false"
-        />
+  <BookingConfirmation
+  :examination="selectedExamination"
+  :selected-slot="selectedSlot"
+  @confirm="confirmBooking"
+  @cancel="showConfirmation = false"
+/>
       </div>
     </div>
   </DashboardLayout>
@@ -191,12 +191,26 @@ export default {
   background: rgba(17, 24, 39, 0.45);
 }
 
+
+
 .confirmation-modal {
   width: 100%;
   max-width: 550px;
-  max-height: 90vh;
+  max-height: calc(100vh - 40px);
   overflow-y: auto;
+  overflow-x: hidden;
   background: white;
   border-radius: 20px;
+  padding: 22px;
+  box-sizing: border-box;
+}
+
+.confirmation-modal::-webkit-scrollbar {
+  width: 5px;
+}
+
+.confirmation-modal::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 10px;
 }
 </style>

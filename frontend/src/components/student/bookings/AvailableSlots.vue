@@ -1,4 +1,5 @@
 
+
 <template>
   <div class="available-slots-card">
     <div class="section-heading">
@@ -15,10 +16,10 @@
     <div v-if="availableSlots.length" class="slots-grid">
       <div
         v-for="slot in availableSlots"
-        :key="slot.id"
+        :key="slot.slot_id"
         :class="[
           'slot-card',
-          { selected: selectedSlotId === slot.id }
+          { selected: Number(selectedSlotId) === Number(slot.slot_id) }
         ]"
       >
         <div class="slot-top">
@@ -27,7 +28,7 @@
           </div>
 
           <span
-            v-if="selectedSlotId === slot.id"
+            v-if="Number(selectedSlotId) === Number(slot.slot_id)"
             class="selected-label"
           >
             <i class="bi bi-check-circle-fill me-1"></i>
@@ -36,29 +37,29 @@
         </div>
 
         <div class="slot-information">
-          <h6>{{ formatDate(slot.date) }}</h6>
+          <h6>{{ formatDate(slot.exam_date) }}</h6>
 
           <div class="slot-detail">
             <i class="bi bi-clock"></i>
             <span>
-              {{ slot.startTime || '—' }} – {{ slot.endTime || '—' }}
+              {{ slot.start_time || '—' }} – {{ slot.end_time || '—' }}
             </span>
           </div>
 
           <div class="slot-detail">
             <i class="bi bi-person"></i>
-            <span>{{ slot.examinerName || 'Examiner not specified' }}</span>
+            <span>{{ slot.examiner_name || 'Examiner not specified' }}</span>
           </div>
         </div>
 
         <div class="slot-capacity">
           <div>
             <span>Available Seats</span>
-            <strong>{{ remainingSeats(slot) }}</strong>
+            <strong>{{ slot.available_seats }}</strong>
           </div>
 
           <span class="capacity-label">
-            {{ Number(slot.capacity) || 0 }} Total
+            {{ slot.maximum_capacity }} Total
           </span>
         </div>
 
@@ -66,12 +67,15 @@
           type="button"
           :class="[
             'select-button',
-            { 'selected-button': selectedSlotId === slot.id }
+            {
+              'selected-button':
+                Number(selectedSlotId) === Number(slot.slot_id)
+            }
           ]"
-          :disabled="remainingSeats(slot) <= 0"
+          :disabled="Number(slot.available_seats) <= 0"
           @click="$emit('select', slot)"
         >
-          <template v-if="selectedSlotId === slot.id">
+          <template v-if="Number(selectedSlotId) === Number(slot.slot_id)">
             <i class="bi bi-check2 me-1"></i>
             Selected
           </template>
@@ -119,35 +123,19 @@ export default {
 
   computed: {
     availableSlots() {
-      return this.slots.filter(slot => {
-        const capacity = Number(slot.capacity) || 0
-        const bookedCount = Number(slot.bookedCount) || 0
-        const status = (slot.status || 'available').toLowerCase()
-
-        return (
-          status === 'available' &&
-          capacity > bookedCount
-        )
-      })
+      return this.slots.filter(
+        slot => Number(slot.available_seats) > 0
+      )
     }
   },
 
   methods: {
-    remainingSeats(slot) {
-      const capacity = Number(slot.capacity) || 0
-      const bookedCount = Number(slot.bookedCount) || 0
-
-      return Math.max(0, capacity - bookedCount)
-    },
-
     formatDate(date) {
       if (!date) return 'Date not specified'
 
       const parsedDate = new Date(`${date}T00:00:00`)
 
-      if (Number.isNaN(parsedDate.getTime())) {
-        return date
-      }
+      if (Number.isNaN(parsedDate.getTime())) return date
 
       return parsedDate.toLocaleDateString('en-IN', {
         weekday: 'short',
@@ -159,6 +147,7 @@ export default {
   }
 }
 </script>
+
 
 <style scoped>
 .available-slots-card {

@@ -79,3 +79,11 @@ export const searchRecords = (keyword) =>
 // Publish results
 export const publishResults = (examId) =>
   api.patch(`/api/admin/examinations/${examId}/publish-results`, {});
+
+export const sendDailyRemindersNow = (examDate) =>
+  api.post("/api/admin/reminders/send-now", {
+    exam_date: examDate,
+  });
+
+export const generateMonthlyReportNow = () =>
+  api.post("/api/admin/reports/monthly/send-now", {});
